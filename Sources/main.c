@@ -225,7 +225,6 @@
 #include "queue.h"
 #include "TFTmenu.h"
 #include "system.h"
-#include "LED3_Process.h"
 #include "keypad.h"
 
 //extern struct _Error323_ sysMon;
@@ -253,27 +252,27 @@ void main(void){  //MCF52233CAF60    256Kbytes/RAM=32kbytes.
   disableIO_reciv();
   TACHO_Disable();
   CLK_AN_COUNT_Disable();
-    init_I2C();
-    init_Menu();
-    init_ErrorController();
-    init_MemoVars(); //sacar variables de la EEPROM no se pudo poner el preprocesador #error
-    init_Products();
+    //init_I2C();
+    //init_Menu();
+    //init_ErrorController();
+    //init_MemoVars(); //sacar variables de la EEPROM no se pudo poner el preprocesador #error
+    //init_Products();
     //init_Control_deFrecuencias();
     //init_DSP();
     //init_VFD();
     //run_Menu();
-    //init_ADC();//al final se debe ejecutar
+    //init_ADC();//se ejecuta en init DSP al final se debe ejecutar
     //init_IOcomms();
     //enable_ErrorControls();//va al final de todos
     //enable_Comms_TX();
     //enableIO_reciv();	
     //init_Semaforos();
     //init_Analoga();
-    //init_queues();
+    init_queues();
     //init_menuTFT();
     //controlador_LED12(WAIT);
     
-    init_queues();
+    
     sys.u.flags=0;//todas las flag a cero
     //sys.u.bits.Driver_out=0;//0:Apagar signal driver, SE MANDO AL init offset
     //controlador_LED3_Detect(ON);//encedered2
@@ -284,14 +283,13 @@ void main(void){  //MCF52233CAF60    256Kbytes/RAM=32kbytes.
 		vTask12_Signal_Processor_Controller();
         vTask15_Control_de_Reloj_Analogo();
 		debug++;
-        
-
-	   
+       
 }//----------------- fin codigo de pruebas----------
   	  
 
   /*** Don't write any code pass this line, or it will be deleted during code generation. ***/
-  /*** Processor Expert end of main routine. DON'T MODIFY THIS CODE!!! ***/
+  /*** Processor Expert end of main rout
+   * ine. DON'T MODIFY THIS CODE!!! ***/
   for(;;){}
   /*** Processor Expert end of main routine. DON'T WRITE CODE BELOW!!! ***/
 } /*** End of main routine. DO NOT MODIFY THIS TEXT!!! ***/
