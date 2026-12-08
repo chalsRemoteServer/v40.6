@@ -29,7 +29,8 @@
 #include "queue.h"
 #include "errorController.h"
 #include "LED3_Process.h"
-
+#include "IO_Map.h"
+#include <MCF52233.h>
 
 
 
@@ -62,6 +63,7 @@ struct _ADC_ adc;
 extern struct _Signal_ Signal;
 extern volatile ErrorControl_t FailsCtl;
 extern struct _Signale_ Signale;
+extern Led_ADC ledADC;
 
 typedef enum{
 	APAGADO=1,ENCENDIDO=0}estadoLed;
@@ -284,11 +286,6 @@ return ret;
 //}//fin meter a la pila los datos del ADC's--------------------------------------------------------------------
 
 
-void disable_SM1(void){ 		
-//	SM1_Disable();		
-	setReg16(QIR, 0x110DU); }	
-
-
 
 
 /************************************************************************************************************
@@ -341,7 +338,7 @@ void Read_QSPI2(int16 *x,int16 *y){//esto no es interrupcion
     		  Signale.CentOffset.X.append(*x,&Signale.CentOffset.X);
     		  Signale.CentOffset.Y.append(*y,&Signale.CentOffset.Y);}}
       Signale.Raw.sem=0;//Liberamos recurso 
-      ledADC.readQSPI=0;
+      ledADC.monADC.bits.readQSPI=0;
 }//fin prueba---------------------------------------------------
 
 
