@@ -165,9 +165,9 @@ register unsigned char i;
 	 TI2_Enable();//HABILITAMOS timer2 para ADC2
 	 TI2_DisableEvent();
 	 //ADCstatus=0xC0 | ADC_1;//abxx xxxx a=anable ADC b=flag of RX SPI
-	 RC_ON(); //estado normal RC=1  cs0|1
+	 RC_ON(); //estado normal RC=1  cs0|1  CAMBIO LOS HACE CS1 Y CS0:0 Siempre en ADC
 	 CS0_OFF(); //seleccion de ADC1   00=ADC1
-	 CS1_OFF(); //                    10=ADC2
+	 CS1_OFF(); //                    01=ADC2
 	 ADCstatus=1;//flip-flop del ADC, 11=AD9834   habilita el fipflop del ADC
 	 ledADC.status=APAGADO;//
 	 LED3_Process_PutVal(1);//apagado=1
@@ -195,7 +195,7 @@ conversion is completed and the data is latched into the on-chip shift register*
 //interrupcion externa pin-41  IRQ11, INTERRUPCIon directa de hardare la ejecuta una IRQ oN
 //Interrupts when rising edge is trigger from busy adc's, despuede la conversion y guardado en los registros del valor de la conversion
 void Busy_Interrupt_IRQ(void){//Interrumption on down edge, EXTERNAL PIN INTERRUPT SIGNAL.
-       CS0_OFF();// select ADC1,
+       CS1_OFF();// select ADC1,
        setReg16Bit(QDLYR,SPE);//start trasmit to get data from ADC7
        Busy_Disable();//PULSO 8.2us, MicroSegundos
        ledADC.busyIRQ=1;
