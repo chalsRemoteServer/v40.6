@@ -1,0 +1,12 @@
+################################################################################
+# These macros are used by makefiles and argument files.
+# When a space is included in the path and quotes (") cannot be used,
+# a _ESCAPE version of the macro is added that escapes the space with backslash (\).
+################################################################################
+
+export HC08ToolsEnv=$(CWInstallLocationEnv)/MCU/prog
+export GNU_Make_Install_DirEnv=$(CWInstallLocationEnv)/gnu/bin
+export ProjDirPath=E:/00_MIS_DOCUMENTOS/02_DEV/04_FW/03_ASD+/03_uP_f/v40.5_gitHub/v40.7.5
+export CWInstallLocationEnv=C:/Freescale/CW MCU v10.7
+export MCUToolsBaseDirEnv=$(CWInstallLocationEnv)/MCU
+export CF_ToolsDirEnv=$(CWInstallLocationEnv)/MCU/ColdFire_Tools/Command_Line_Tools
