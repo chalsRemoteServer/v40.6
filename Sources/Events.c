@@ -138,7 +138,7 @@ void VFDserial_OnError(void)
 void VFDserial_OnRxChar(void)
 {
   /* Write your code here ... */
-/*   señal del teclado    */
+/*   seï¿½al del teclado    */
 	 //serialKeyPad2.Byte1.bit.IRQ_rx=TRUE;
 unsigned char c;	
 	 
@@ -299,7 +299,7 @@ void SM1_OnTxChar(void)
 void Busy_OnInterrupt(void)
 {
   /* place your Busy interrupt procedure body here */
-	Busy_Interrupt_IRQ();//llego señal de busy vamos a leer los adc de t=0,
+	Busy_Interrupt_IRQ();//llego seï¿½al de busy vamos a leer los adc de t=0,
 
 }
 
