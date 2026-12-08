@@ -51,7 +51,7 @@
 #define  ADC3   0x33
 #define  ADC4   0x34
                       // cuando le subi el bufer de 20 a 200 dejo de hacer el glitch
-#define  BUFFX_SIZE  5  //tamano del buffer de procesamiento de datos para los filtros digitales
+#define  BUFFX_SIZE  5  //tama�o del buffer de procesamiento de datos para los filtros digitales
 #define  MAX_5VOLTS  0x7FFF//numero a digital maximo cuanto hay +5 volts en ADCs  en COMPLEMENTO a 2
 
 unsigned char displayADCvalores;// dice si se ejecuta desplegar los valores del adc en pruebas o no.
@@ -63,6 +63,27 @@ struct _ADC_ adc;
 extern struct _Signal_ Signal;
 extern volatile ErrorControl_t FailsCtl;
 extern struct _Signale_ Signale;
+extern Led_ADC ledADC;
+
+typedef enum{
+	APAGADO=1,ENCENDIDO=0}estadoLed;
+typedef struct{
+  union {
+	 uint8 monADCbyte;
+	 struct {
+		 uint8 adcSample:1;
+		 uint8 busyIRQ:1;
+		 uint8 txQSPI:1; //transmit QSPI
+		 uint8 tmr2IRQ:1;
+		 uint8 ADC_enable:1;//habilita que se ejecute en ADC1 solamente
+		 uint8 reserved:4;}bits;}monADC;
+  uint32 control;	
+  estadoLed status;
+  uint32 LedControl;
+}Led_ADC;
+
+static Led_ADC ledADC;
+static void func(uint8 *v,const uint8 max);
 
 
 
@@ -88,7 +109,7 @@ signed short int U8,U7;// pointers to  bring the ADC values variable de 16bits
 //
 // /* codigo para probar displayADCvalor en bit two complement despliega el array a y b en pantalla
 //	 p=&a[0];  
-//	 if(i>((sizeof(a)/2)-1)) i=0;//calcula el tamao de bytes en short  int
+//	 if(i>((sizeof(a)/2)-1)) i=0;//calcula el tama�o de bytes en short  int
 //	 *adc8=*(p+i); //
 //	 p=&b[0];
 //	 *adc7=*(p+i++);
@@ -116,7 +137,7 @@ void disable_ADC(void){
 
 
 //QMR bits:7-0->  10h@1.252MHz, 08h@2.5Mhz  0A@2mhz  formula= 40Mhz/(2*2Mhz)=num binario del 7 al 0, 2Mhz:freec de QSPI deseada  
-void init_ADC(void){//CPOL=0  CPHA=1,-> los ADC TRABAJaron BIEN CON ESTOS VALORES
+void init_ADC(void){//CPOL=0  CPHA=1,-> los ADC TRABAJaron BIEN�� CON ESTOS VALORES
 register unsigned char i;	
 	 setReg16(PQSPAR,0x1515);//0001 0101 0001 0101=1515H
      setReg16(QMR, 0x810AU);//DDS->(1000 0001 0000 1010)  ADC:(1000 0000 0001 0000)  ->16bits tansfer
@@ -163,7 +184,7 @@ void adcSample_IRQ(void){//se ejecuta cada 1ms y 14us lo lanza  el TI1@events.c
 	 Busy_Enable();//este enable es importante si se quita se detiene la conversion.
 	 RC_OFF();//640nseg, que se ejecute la conversion, se ordena la execucion con low
 	 RC_ON();//}//PULSO DE 230ns, nanosegundos
-	 ledADC.monADC.bits.adcSample=1;//se inicia monitoreo del ADC
+	 ledADC.adcSample=1;//se inicia monitoreo del ADC
 }// adc sample---------------------------------------------------------------
 
 //ADC-Paso: 3: Recibimos el Busy de Ambos ADC, para iniciar lectura de los ADC's
@@ -177,29 +198,28 @@ void Busy_Interrupt_IRQ(void){//Interrumption on down edge, EXTERNAL PIN INTERRU
        CS1_OFF();// select ADC1,
        setReg16Bit(QDLYR,SPE);//start trasmit to get data from ADC7
        Busy_Disable();//PULSO 8.2us, MicroSegundos
-       ledADC.monADC.bits.busyIRQ=1;
-       ledADC.monADC.bits.ADC_enable=1;//se habilita codigo cuando se transmite QSPI
+       ledADC.busyIRQ=1;
+       ledADC.ADC_enable=1;//se habilita codigo cuando se transmite QSPI
 }//fin busy interrupt  INTERRUPT REQUEST------------------
  
 //ADC-Paso 4: Se ejecuta cuando se Transmite QSPI
 //se ejecuta cuando hay una IRQ de Transmision del QSPI
 void QSPI_OnTxChar_IRQ(void){//poner en evento de transmision
-     if(ledADC.monADC.bits.ADC_enable){//Se ejecuta primera vez para ADC1.
-		   ledADC.monADC.bits.ADC_enable=0;//Se desactiva para el siguiente Transmision QSPI
-		   CS1_ON();//activamos el siguiente ADC->ADC2
+     if(ledADC.ADC_enable){//Se ejecuta primera vez para ADC1.
+		   ledADC.ADC_enable=0;//Se desactiva para el siguiente Transmision QSPI
+		   CS0_ON();//activamos el siguiente ADC->ADC2
 		   setReg16Bit(QDLYR,SPE);//start Transmit to get Second ADC
 		   clrReg16Bit(PCSR0,EN);//Detener contador PIT0
 		   setReg16(PCNTR0,0x0000U);//Reiniciar contador
 		   TI2_EnableEvent();//habilita eventos de interrupcion
 		   TI2_Enable();//Iniciar PIT0
-		   ledADC.monADC.bits.txQSPI=1;
+		   ledADC.txQSPI=1;
            }//----------------
 }//fin void QSPI_OnTxChar_IRQ(void){----------------------------------------
 
 
 
 void QSPI_On_TMR2_IRQ(void){//Int=145useg
-signed short int n; 	
        TI2_DisableEvent();
        if(!(QIR&QIR_SPIF_BITMASK)){return;}//Por si no termino de recibir los datos en 145useg,descartamos estos datos
 	   setReg16(QAR,0x0010); //IMPRTANTE ponemos el ADDRESS EN RECEPCION pointer to reg RX spi
@@ -210,12 +230,43 @@ signed short int n;
 	   if(!Signale.Raw.Y.append(n,&Signale.Raw.Y)){
 		   FailsCtl.LedStatus=ERROR2;}
 	   setReg16Bit(QIR,SPIF);//esto lo piso la IA
-	   ledADC.monADC.bits.tmr2IRQ=1;
+	   ledADC.tmr2IRQ=1;
 }//FIN DE timer2 IRQ to get ADC2-------------------------------------
 
 
 
 
+//monitor del led que monitor si funcionan los ADCs
+void Monitor_de_Error_de_ADCs(void){	
+const uint8	MAX=250,ERROR_ADC=0x3F;
+enum{ TIME_ON=300,TIME_OFF=2000};
+static uint8 ret;
+  if(++ledADC.control>800){ret=0;	  
+	  ret+=func(&ledADC.adcSample,MAX);
+	  ret+=func(&ledADC.busyIRQ  ,MAX);
+	  ret+=func(&ledADC.readQSPI ,MAX);
+	  ret+=func(&ledADC.tmr2IRQ  ,MAX);
+      }//fin de delays ---  
+  
+ if(!ret){//no hay error
+   if(ledADC.status){	  
+	 if(++ledADC.LedControl>TIME_ON){
+		 ledADC.status=0;  
+	     LED3_Process_PutVal(APAGADO);}}
+   else{if(++ledADC.LedControl>TIME_OFF){
+         ledADC.status=1;
+         LED3_Process_PutVal(ENCENDIDO);}}}
+ else{LED3_Process_PutVal(ENCENDIDO);}
+}//fin de monitor de los ADCs--------------------------------------
+
+
+static void func(uint8 *v,const uint8 max){
+uint8 ret;	
+	  if(*v<max){
+		++(*v);ret=0;}   
+	  else{ret=1;}
+return ret;	  
+}//------------------------------------------
 
 
 //
@@ -239,7 +290,7 @@ signed short int n;
 
 /************************************************************************************************************
  * CONTROLADORES DE INTERRUPCIONES DEL QSPI++++SM1.c++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
- * debajo de la instruccion  setReg16Bit(QIR,SPIF); 
+ * debajo de la instrucci�n  setReg16Bit(QIR,SPIF); 
  * en __declspec(interrupt) void SM1_Interrupt(void) 
  * poner:            
  * 
