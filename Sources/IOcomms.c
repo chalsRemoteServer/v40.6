@@ -656,11 +656,11 @@ static const signed short int dataY[SIZE_DATA]={77,38,22,39,96,55,36,54,55,71,55
 	        estado++;
 	        break;
 	 case 5:  /* CRC sobre CMD,LEN y datos; luego ETX */
-	        datos[7]  =calculaCRC(&datos[1],2+LEN_DATOS);//opt/debug:10/25useg
+	        datos[7]  =calculaCRC(&datos[1],6);//opt/debug:10/25useg
 	        datos[8]=ETX;
 	        estado++;break;
 	 case 6:if(solicitarRecurso(ID_vTask_2)){ i=0; estado++; }break;
-	 case 7:LED_DRIVER_NegVal();
+	 case 7://LED_DRIVER_NegVal();
 	        if(com.TxDisp.append(datos[i],&com.TxDisp)){
 	            if(++i>SIZE_TRAMA) estado++;}
 	        //LED_DRIVER_NegVal();
