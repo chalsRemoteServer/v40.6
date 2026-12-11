@@ -4752,3 +4752,33 @@ by Processor Expert 10.3  for Freescale Microcontrollers; PE core 05.09
 Configuration: INTERNAL_FLASH
 Target Processor: MCF52233_80_LQFP; CPUDB ver 3.00.000
 # There is no information about previous code generation available, starting from now.
+###############################################################
+Code generation 2026/12/11, 13:37; CodeGen: 1 by user: chals
+by Processor Expert 10.3  for Freescale Microcontrollers; PE core 05.09
+Configuration: INTERNAL_FLASH
+Target Processor: MCF52233_80_LQFP; CPUDB ver 3.00.000
+# There is no information about previous code generation available, starting from now.
+###############################################################
+Code generation 2026/12/11, 13:46; CodeGen: 2 by user: chals
+by Processor Expert 10.3  for Freescale Microcontrollers; PE core 05.09
+Configuration: INTERNAL_FLASH
+Target Processor: MCF52233_80_LQFP; CPUDB ver 3.00.000
+# Component Cpu:MCF52233_80_LQFP, the following files modified due to internal interdependency:
+ - Generated_Code\Vectors.c - changed
+ - Generated_Code\Cpu.c - changed
+# Settings of the component LED_DRIVER:BitIO have been changed:
+ > property Component name : value changed from LEDERRCOMM to LED_DRIVER
+ - Generated_Code\LED_DRIVER.h - added
+ - Generated_Code\LED_DRIVER.c - added
+ - Generated_Code\LEDERRCOMM.h - removed
+ - Generated_Code\LEDERRCOMM.c - removed
+# Documentation
+ - Documentation\v40.8_Settings.xml - regenerated
+ - Documentation\v40.8_SIGNALS.txt - regenerated
+ - Documentation\v40.8.txt - regenerated
+# User modules
+ - Sources\Events.h - changed
+  > component renamed: LEDERRCOMM -> LED_DRIVER
+ - Sources\main.c - changed
+  > component renamed: LEDERRCOMM -> LED_DRIVER
+Totally 11 file(s) changed during code generation.

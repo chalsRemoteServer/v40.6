@@ -31,8 +31,8 @@ C_SRCS_QUOTED += \
 "../Generated_Code/LED3_Process.c" \
 "../Generated_Code/LED4_SYS_MON.c" \
 "../Generated_Code/LED56_COMM_WARN_MON.c" \
-"../Generated_Code/LEDERRCOMM.c" \
 "../Generated_Code/LED_BOOT.c" \
+"../Generated_Code/LED_DRIVER.c" \
 "../Generated_Code/PIN_DRIVE_AMPLIF.c" \
 "../Generated_Code/RC.c" \
 "../Generated_Code/RTC1.c" \
@@ -72,8 +72,8 @@ C_SRCS += \
 ../Generated_Code/LED3_Process.c \
 ../Generated_Code/LED4_SYS_MON.c \
 ../Generated_Code/LED56_COMM_WARN_MON.c \
-../Generated_Code/LEDERRCOMM.c \
 ../Generated_Code/LED_BOOT.c \
+../Generated_Code/LED_DRIVER.c \
 ../Generated_Code/PIN_DRIVE_AMPLIF.c \
 ../Generated_Code/RC.c \
 ../Generated_Code/RTC1.c \
@@ -113,8 +113,8 @@ OBJS += \
 ./Generated_Code/LED3_Process_c.obj \
 ./Generated_Code/LED4_SYS_MON_c.obj \
 ./Generated_Code/LED56_COMM_WARN_MON_c.obj \
-./Generated_Code/LEDERRCOMM_c.obj \
 ./Generated_Code/LED_BOOT_c.obj \
+./Generated_Code/LED_DRIVER_c.obj \
 ./Generated_Code/PIN_DRIVE_AMPLIF_c.obj \
 ./Generated_Code/RC_c.obj \
 ./Generated_Code/RTC1_c.obj \
@@ -154,8 +154,8 @@ OBJS_QUOTED += \
 "./Generated_Code/LED3_Process_c.obj" \
 "./Generated_Code/LED4_SYS_MON_c.obj" \
 "./Generated_Code/LED56_COMM_WARN_MON_c.obj" \
-"./Generated_Code/LEDERRCOMM_c.obj" \
 "./Generated_Code/LED_BOOT_c.obj" \
+"./Generated_Code/LED_DRIVER_c.obj" \
 "./Generated_Code/PIN_DRIVE_AMPLIF_c.obj" \
 "./Generated_Code/RC_c.obj" \
 "./Generated_Code/RTC1_c.obj" \
@@ -195,8 +195,8 @@ C_DEPS += \
 ./Generated_Code/LED3_Process_c.d \
 ./Generated_Code/LED4_SYS_MON_c.d \
 ./Generated_Code/LED56_COMM_WARN_MON_c.d \
-./Generated_Code/LEDERRCOMM_c.d \
 ./Generated_Code/LED_BOOT_c.d \
+./Generated_Code/LED_DRIVER_c.d \
 ./Generated_Code/PIN_DRIVE_AMPLIF_c.d \
 ./Generated_Code/RC_c.d \
 ./Generated_Code/RTC1_c.d \
@@ -236,8 +236,8 @@ OBJS_OS_FORMAT += \
 ./Generated_Code/LED3_Process_c.obj \
 ./Generated_Code/LED4_SYS_MON_c.obj \
 ./Generated_Code/LED56_COMM_WARN_MON_c.obj \
-./Generated_Code/LEDERRCOMM_c.obj \
 ./Generated_Code/LED_BOOT_c.obj \
+./Generated_Code/LED_DRIVER_c.obj \
 ./Generated_Code/PIN_DRIVE_AMPLIF_c.obj \
 ./Generated_Code/RC_c.obj \
 ./Generated_Code/RTC1_c.obj \
@@ -277,8 +277,8 @@ C_DEPS_QUOTED += \
 "./Generated_Code/LED3_Process_c.d" \
 "./Generated_Code/LED4_SYS_MON_c.d" \
 "./Generated_Code/LED56_COMM_WARN_MON_c.d" \
-"./Generated_Code/LEDERRCOMM_c.d" \
 "./Generated_Code/LED_BOOT_c.d" \
+"./Generated_Code/LED_DRIVER_c.d" \
 "./Generated_Code/PIN_DRIVE_AMPLIF_c.d" \
 "./Generated_Code/RC_c.d" \
 "./Generated_Code/RTC1_c.d" \
@@ -499,19 +499,19 @@ Generated_Code/LED56_COMM_WARN_MON_c.obj: ../Generated_Code/LED56_COMM_WARN_MON.
 	@echo 'Finished building: $<'
 	@echo ' '
 
-Generated_Code/LEDERRCOMM_c.obj: ../Generated_Code/LEDERRCOMM.c
+Generated_Code/LED_BOOT_c.obj: ../Generated_Code/LED_BOOT.c
 	@echo 'Building file: $<'
 	@echo 'Executing target #53 $<'
 	@echo 'Invoking: ColdFire Compiler'
-	"$(CF_ToolsDirEnv)/mwccmcf" @@"Generated_Code/LEDERRCOMM.args" -o "Generated_Code/LEDERRCOMM_c.obj" "$<" -MD -gccdep
+	"$(CF_ToolsDirEnv)/mwccmcf" @@"Generated_Code/LED_BOOT.args" -o "Generated_Code/LED_BOOT_c.obj" "$<" -MD -gccdep
 	@echo 'Finished building: $<'
 	@echo ' '
 
-Generated_Code/LED_BOOT_c.obj: ../Generated_Code/LED_BOOT.c
+Generated_Code/LED_DRIVER_c.obj: ../Generated_Code/LED_DRIVER.c
 	@echo 'Building file: $<'
 	@echo 'Executing target #54 $<'
 	@echo 'Invoking: ColdFire Compiler'
-	"$(CF_ToolsDirEnv)/mwccmcf" @@"Generated_Code/LED_BOOT.args" -o "Generated_Code/LED_BOOT_c.obj" "$<" -MD -gccdep
+	"$(CF_ToolsDirEnv)/mwccmcf" @@"Generated_Code/LED_DRIVER.args" -o "Generated_Code/LED_DRIVER_c.obj" "$<" -MD -gccdep
 	@echo 'Finished building: $<'
 	@echo ' '
 

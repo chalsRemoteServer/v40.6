@@ -36,6 +36,7 @@
 #include "VFDserial.h"
 #include "delay.h"
 #include "DSP.h"
+#include "LED_DRIVER.h"
 
 //#include "millis.h"
 
@@ -284,17 +285,18 @@ return crc;                                                     // devolver CRC 
  * ya con el protocolo 
  * STX,CMD,LEN,dato1H,dato1L,dato2H,datos2L,CRC,ETX * */
 static void vTask2_ADC_to_FIFO_tx_CPU_TFT(void){
-static unsigned char estado;
-static unsigned long tPrev;
+static unsigned char estado,tramas;
+//static unsigned long tPrev;
 static signed short int x,y;
 static signed short j;
-static unsigned char i,k,n;
-const unsigned char cmd=CMD_DDS;
+static unsigned char i,k,n;   //LEN=Bytes de datos
+const unsigned char cmd=CMD_DDS,len=4;
+static dlong tPrev  = 0,now;
 
-enum{ N_PUNTOS  = 4,
+enum{ N_PUNTOS  = 1,
 	  LEN_DATOS = N_PUNTOS*4,        // 4 puntos * (XH,XL,YH,YL) = 16 bytes
 	  LEN       = LEN_DATOS+1,       // datos + CRC (igual que antes: 4+1=5)
-	  SIZE_TRAMA= LEN_DATOS+5 };     // STX,CMD,LEN + datos + CRC + ETX = 21
+	  SIZE_TRAMA= 8 };     // STX,CMD,LEN + datos + CRC + ETX = 21
 enum{ SIZE_DATA=2000 };
 static unsigned char datos[SIZE_TRAMA];
 
@@ -634,35 +636,38 @@ static const signed short int dataY[SIZE_DATA]={77,38,22,39,96,55,36,54,55,71,55
                                          46,25,4,4,45,5,23,89,78,62,80,93,
                                          58,47,57,39,64,68,61,69};
 
-  switch(estado){
-	 case 1:datos[0]=STX; datos[1]=cmd; datos[2]=LEN;
-	        n=3; k=0;
-	        estado++;break;
-	 case 2:  /* un punto por llamada, hasta completar N_PUNTOS */
-	        x=2*dataX[j]-100;                 // 0..100 -> -100..+100
-	        y=2*dataY[j]-100;
+   switch(estado){
+	 case 1:now=millis();estado++;
+	        break; 
+	 case 2:if((now-tPrev)> 50){	
+                      tPrev = millis();tramas=0;estado++;}
+	        else estado--;
+            break;
+	 case 3:if(tramas++<4)estado++;else{estado=1;}break;
+	 case 4:x=2*dataX[j]-100;                 // 0..100 -> -100..+100
+	        y=2*dataY[j]-100;//case 4:150cycles.,optimized:2.5useg debug:4useg
 	        Signal.RawX=x;
-	        Signal.RawY=y;
-	        datos[n++]=(unsigned char)(((unsigned short int)x) >> 8);   // XH
-	        datos[n++]=(unsigned char)(x & 0xFF);                       // XL
-	        datos[n++]=(unsigned char)(((unsigned short int)y) >> 8);   // YH
-	        datos[n++]=(unsigned char)(y & 0xFF);                       // YL
-	        if(++j>=SIZE_DATA) j=0;
-	        if(++k>=N_PUNTOS) estado++;
+	        Signal.RawY=y;n=0;
+	        datos[0]=STX,datos[1]=cmd;datos[2]=len;
+	        datos[3]=(unsigned char)(((unsigned short int)x) >> 8);   // XH
+	        datos[4]=(unsigned char)(x & 0xFF);                       // XL
+	        datos[5]=(unsigned char)(((unsigned short int)y) >> 8);   // YH
+	        datos[6]=(unsigned char)(y & 0xFF);                       // YL
+	        estado++;
 	        break;
-	 case 3:  /* CRC sobre CMD,LEN y datos; luego ETX */
-	        datos[n]  =calculaCRC(&datos[1],2+LEN_DATOS);
-	        datos[n+1]=ETX;
+	 case 5:  /* CRC sobre CMD,LEN y datos; luego ETX */
+	        datos[7]  =calculaCRC(&datos[1],2+LEN_DATOS);//opt/debug:10/25useg
+	        datos[8]=ETX;
 	        estado++;break;
-	 case 4:if(solicitarRecurso(ID_vTask_2)){ i=0; estado++; }
-	        break;
-	 case 5:  /* mete la trama byte a byte en la FIFO TX */
+	 case 6:if(solicitarRecurso(ID_vTask_2)){ i=0; estado++; }break;
+	 case 7:LED_DRIVER_NegVal();
 	        if(com.TxDisp.append(datos[i],&com.TxDisp)){
-	            if(++i>=SIZE_TRAMA) estado++;}
+	            if(++i>SIZE_TRAMA) estado++;}
+	        //LED_DRIVER_NegVal();
 	        break;
-	 case 6:liberarRecurso(ID_vTask_2);
-	        estado=0;break;
-	 default:estado=0;tPrev=Tick1ms;break;
+	 case 8:liberarRecurso(ID_vTask_2);
+	        estado=3;break;
+	 default:estado=1;break;
     }//fin switch-----------------------------------------------
 }//fin prueba---------------------------------------------------
 
@@ -1560,12 +1565,12 @@ void Transmission_Acknowledge(void){
 
 void vtask11_Transmision_General_hacia_la_IO(void){
 	vTask1_Transmision_al_CPU_TFT();
-	vTask3_ImAlive_Transm_al_CPU_TFT();
+	//vTask3_ImAlive_Transm_al_CPU_TFT();
 	vTask2_ADC_to_FIFO_tx_CPU_TFT();
-	vTask10_Comando_Deteccion_Prod();
-	vTask16_ErrorBAlance_Transm_al_CPU_TFT();
-	vTask17_Error_Offset_Unset_Transm_al_CPU_TFT();
-    vTask18_Error_Driver_OFF_Transm_al_CPU_TFT();
+	//vTask10_Comando_Deteccion_Prod();
+	//vTask16_ErrorBAlance_Transm_al_CPU_TFT();
+	//vTask17_Error_Offset_Unset_Transm_al_CPU_TFT();
+    //vTask18_Error_Driver_OFF_Transm_al_CPU_TFT();
 
 }//fin vtask11_Transmision_General_hacia_la_IO---------
 
