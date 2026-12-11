@@ -6,7 +6,7 @@
 
 export HC08ToolsEnv=$(CWInstallLocationEnv)/MCU/prog
 export GNU_Make_Install_DirEnv=$(CWInstallLocationEnv)/gnu/bin
-export ProjDirPath=E:/00_MIS_DOCUMENTOS/02_DEV/04_FW/03_ASD+/03_uP_f/v40.5_gitHub/v40.7.5
+export ProjDirPath=E:/00_MIS_DOCUMENTOS/02_DEV/04_FW/03_ASD+/03_uP_f/v40.5_gitHub/v40.8.1
 export CWInstallLocationEnv=C:/Freescale/CW MCU v10.7
 export MCUToolsBaseDirEnv=$(CWInstallLocationEnv)/MCU
 export CF_ToolsDirEnv=$(CWInstallLocationEnv)/MCU/ColdFire_Tools/Command_Line_Tools

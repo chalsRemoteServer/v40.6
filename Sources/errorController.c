@@ -17,7 +17,7 @@
 #include "LED2.h"
 #include "TI1.h"
 #include "delay.h"
-#include "LEDERRCOMM.h"
+
 #include "system.h"
 #include "VFDmenu.h"
 #include "LED_BOOT.h"
@@ -65,13 +65,13 @@ uint8_t flip;
 //Led_ADC ledADC;
 
 
-// Definición de variables globales
+// Definiciï¿½n de variables globales
 LedSystemControl_t ledSystem;
 LedWarningControl_t ledWarning;
 
 
-// Variables externas para control de LEDs (debes adaptar según tu hardware)
-// Estas funciones las debes implementar según tu hardware específico
+// Variables externas para control de LEDs (debes adaptar segï¿½n tu hardware)
+// Estas funciones las debes implementar segï¿½n tu hardware especï¿½fico
 extern void LED_System_On(void);    // Enciende LED System
 extern void LED_System_Off(void);   // Apaga LED System
 extern void LED_Warning_On(void);   // Enciende LED Warning
@@ -298,18 +298,23 @@ const unsigned char INIT2=0x55,STOP1=0xFF;
 
 
 
-/*Aqui acomulamos los errores de hardware en una pila y los vamos a sacar uno por uno 
- *  para limpiar todos los errores tiene que apagar y prender el sistema
- *  
- *  Se manda llamar para decirle que hay un error de hardware, lo revisa y
- *  busca si ya lo tiene registrado sino lo registra
+/*Se ejecuta como tarea para monitorear los errores 
+ * Si los errores ya no se reportan en un tiempo se  
+ * borran de la cola de prioridades, 
  * */
-struct ErrorHardware *ErrorController(unsigned char e){//aqui se acomulan la pila de errores solo de hardware 
+struct ErrorHardware *Task11_ErrorController(unsigned char e){//aqui se acomulan la pila de errores solo de hardware 
 struct ErrorHardware *p,*p2;
 unsigned char prioridad;
- if(enableErrorControls==TRUE){
-	 
-	 
+static dlong ahora,t_anterior;
+static const dlong PERIODO_DE_TAREA=1500;//tiempo de ejecucion de la tarea
+
+if(enableErrorControls==TRUE){	
+    ahora=millis();
+    if((ahora-t_anterior)<PERIODO_DE_TAREA)
+	         return;
+    t_anterior=ahora;
+ 	
+    e
 	switch(e){
 	     case CODE_ERROR_STATUS:return getheadeHw();// en head en errores debe estar este mismo constante si no ha habido algun error
 	                            break;
@@ -543,35 +548,35 @@ void LedControl_Warning(LedWarningParam_t param) {
             	break;}//fin switch--------------------------------
 }//----------------------------------------------------------------
 
-// Función llamada desde Timer1 cada 1ms para controlar LED System
+// Funciï¿½n llamada desde Timer1 cada 1ms para controlar LED System
 void LedSystem_Timer(void) {
-    // Si hay un modo metal activo, controlar la duración
+    // Si hay un modo metal activo, controlar la duraciï¿½n
     if (ledSystem.metalActive && ledSystem.currentMode == LED_SYSTEM_METAL) {
         ledSystem.metalCounter++;
-        // Verificar si ya pasó la duración del modo metal (300ms)
+        // Verificar si ya pasï¿½ la duraciï¿½n del modo metal (300ms)
         if (ledSystem.metalCounter >= LED_SYSTEM_METAL_DURATION) {
             // Terminar modo metal y restaurar modo anterior
             ledSystem.metalActive = false;
             ledSystem.currentMode = ledSystem.nextMode;
             ledSystem.timer = 0;
-            // Asegurar que el LED esté apagado al salir
+            // Asegurar que el LED estï¿½ apagado al salir
             if (ledSystem.currentMode != LED_SYSTEM_SERIOUS_ERROR){
                 ledSystem.state = false;
                 LED_System_Off();}
             return;}}
     
-    // Incrementar timer según el modo actual
+    // Incrementar timer segï¿½n el modo actual
     switch(ledSystem.currentMode){
         case LED_SYSTEM_NORMAL:
             ledSystem.timer++;
             if (ledSystem.state) {
-                // LED está ON, esperar tiempo ON
+                // LED estï¿½ ON, esperar tiempo ON
                 if (ledSystem.timer >= LED_SYSTEM_NORMAL_ON_TIME) {
                     ledSystem.state = false;
                     ledSystem.timer = 0;
                     LED_System_Off();}}
                 else {
-                // LED está OFF, esperar tiempo OFF
+                // LED estï¿½ OFF, esperar tiempo OFF
                 if (ledSystem.timer >= LED_SYSTEM_NORMAL_OFF_TIME){
                     ledSystem.state = true;
                     ledSystem.timer = 0;
@@ -580,13 +585,13 @@ void LedSystem_Timer(void) {
         case LED_SYSTEM_METAL:
             ledSystem.timer++;
             if (ledSystem.state) {
-                // LED está ON, esperar tiempo ON (50ms)
+                // LED estï¿½ ON, esperar tiempo ON (50ms)
                 if (ledSystem.timer >= LED_SYSTEM_METAL_ON_TIME) {
                     ledSystem.state = false;
                     ledSystem.timer = 0;
                     LED_System_Off();}}
                 else {
-                // LED está OFF, esperar tiempo OFF (50ms)
+                // LED estï¿½ OFF, esperar tiempo OFF (50ms)
                 if (ledSystem.timer >= LED_SYSTEM_METAL_OFF_TIME) {
                     ledSystem.state = true;
                     ledSystem.timer = 0;
@@ -595,34 +600,34 @@ void LedSystem_Timer(void) {
         case LED_SYSTEM_SYSTEM_ERROR:
             ledSystem.timer++;
             if (ledSystem.state) {
-                // LED está ON, esperar tiempo ON (1.75ms  1-2ms)
+                // LED estï¿½ ON, esperar tiempo ON (1.75ms  1-2ms)
                 if (ledSystem.timer >= LED_SYSTEM_ERROR_ON_TIME) {
                     ledSystem.state = false;
                     ledSystem.timer = 0;
                     LED_System_Off();}}
-            else{// LED está OFF, esperar tiempo OFF (1.75ms  1-2ms)
+            else{// LED estï¿½ OFF, esperar tiempo OFF (1.75ms  1-2ms)
                 if (ledSystem.timer >= LED_SYSTEM_ERROR_OFF_TIME) {
                     ledSystem.state = true;
                     ledSystem.timer = 0;
                     LED_System_On();}}
             break;
         case LED_SYSTEM_SERIOUS_ERROR:
-            // Error grave: LED siempre ON (no se hace nada aquí)
+            // Error grave: LED siempre ON (no se hace nada aquï¿½)
             break;
     }//fin second switch-----------
 }//LedSystem_Timer------------------------------------------------
 
-// Función llamada desde Timer1 cada 1ms para controlar LED Warning
+// Funciï¿½n llamada desde Timer1 cada 1ms para controlar LED Warning
 void LedWarning_Timer(void) {
     ledWarning.timer++;
     switch(ledWarning.currentMode){
         case LED_WARNING_NORMAL:
-            if(ledWarning.state){// LED está ON, esperar tiempo ON (50ms)
+            if(ledWarning.state){// LED estï¿½ ON, esperar tiempo ON (50ms)
                 if (ledWarning.timer >= LED_WARNING_NORMAL_ON_TIME) {
                     ledWarning.state = false;
                     ledWarning.timer = 0;
                     LED_Warning_Off();}}
-            else{// LED está OFF, esperar tiempo OFF (700ms)
+            else{// LED estï¿½ OFF, esperar tiempo OFF (700ms)
                 if (ledWarning.timer >= LED_WARNING_NORMAL_OFF_TIME) {
                     ledWarning.state = true;
                     ledWarning.timer = 0;
@@ -630,24 +635,24 @@ void LedWarning_Timer(void) {
             break;
         case LED_WARNING_SYSMON_WARNING:
             if (ledWarning.state) {
-                // LED está ON, esperar tiempo ON (500ms)
+                // LED estï¿½ ON, esperar tiempo ON (500ms)
                 if (ledWarning.timer >= LED_WARNING_SYSMON_ON_TIME) {
                     ledWarning.state = false;
                     ledWarning.timer = 0;
                     LED_Warning_Off();}} 
-            else {// LED está OFF, esperar tiempo OFF (500ms)
+            else {// LED estï¿½ OFF, esperar tiempo OFF (500ms)
                 if (ledWarning.timer >= LED_WARNING_SYSMON_OFF_TIME) {
                     ledWarning.state = true;
                     ledWarning.timer = 0;
                     LED_Warning_On();}}
             break;
         case LED_WARNING_ERROR_COMM:
-        	if (ledWarning.state) {// LED está ON, esperar tiempo ON (500ms)
+        	if (ledWarning.state) {// LED estï¿½ ON, esperar tiempo ON (500ms)
 				if (ledWarning.timer >= LED_WARNING_COMM_ON_TIME) {
 					ledWarning.state = false;
 					ledWarning.timer = 0;
 					LED_Warning_Off();}} 
-			else {// LED está OFF, esperar tiempo OFF (500ms)
+			else {// LED estï¿½ OFF, esperar tiempo OFF (500ms)
 				if (ledWarning.timer >= LED_WARNING_COMM_OFF_TIME) {
 					ledWarning.state = true;
 					ledWarning.timer = 0;
@@ -673,7 +678,7 @@ void LedControl_Init(void) {// Inicializar LED System
     LED_Warning_Off();
 }//-----------------------------------------------------------
 
-// FUNCIÓN PARA ACTUALIZAR ESTADO DE ERROR
+// FUNCIï¿½N PARA ACTUALIZAR ESTADO DE ERROR
 void Task9_SetErrorState(ErrorState_t state){
     global_error_state = state;
     tiempo_anterior = millis();  // Resetear temporizadores
@@ -710,7 +715,7 @@ void LED_Warning_Off(void) {LED4_SYS_MON_ClrVal();}  // Apagar LED Warning
 
 
  
- // FUNCIÓN PARA ACTUALIZAR TIPO DE FLOP
+ // FUNCIï¿½N PARA ACTUALIZAR TIPO DE FLOP
  void Task9_SetFlopType(FlopType_t type){
      global_flop_type = type;
      tiempo_anterior = millis();
@@ -735,7 +740,7 @@ uint64_t ahora;
 	   case 0xBD:goto vT9;break;
 	   default:initLED=0xBB;return;break;}	
 vT9:   ahora = millis(); 
-	   elapsed=(uint32_t)(ahora-tiempo_anterior);// Verificar si ha pasado el tiempo para esta iteración
+	   elapsed=(uint32_t)(ahora-tiempo_anterior);// Verificar si ha pasado el tiempo para esta iteraciï¿½n
 	   elapsed1+=elapsed;elapsed2+=elapsed;elapsed3+=elapsed;
 	   if(elapsed1>350){elapsed=0;//LEDS DIAGNOSTICO
 		   LedSystem_Timer();   // Controlar LED System cada 1ms
@@ -766,7 +771,7 @@ static uint8 ret;
 
 
 // ============================================================
-// FUNCIÓN: Monitor_System_status_LEDs_v2 (FLIP-FLOP PERFECTO)
+// FUNCIï¿½N: Monitor_System_status_LEDs_v2 (FLIP-FLOP PERFECTO)
 // ============================================================
 /*   NORM_DELAY: 1600->800mseg           */
 void IRQ_Monitor_System_status_LEDs_v3(void){//IRQ cada 500useg

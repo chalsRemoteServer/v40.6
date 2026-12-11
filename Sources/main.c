@@ -172,7 +172,7 @@
 #include "LED_BOOT.h"
 #include "LED12_SYS.h"
 #include "LED_BOOT.h"
-#include "LEDERRCOMM.h"
+#include "LED_DRIVER.h"
 #include "LED56_COMM_WARN_MON.h"
 #include "LED56_COMM_WARN_MON.h"
 #include "LED3_Process.h"
@@ -282,7 +282,7 @@ void main(void){  //MCF52233CAF60    256Kbytes/RAM=32kbytes.
 		vTask9_LEDs_Monitor();
 		vTask2_Receptor_Procesador_MCU_TFT_IO();
 		vTask12_Signal_Processor_Controller();
-        vTask15_Control_de_Reloj_Analogo();
+    vTask15_Control_de_Reloj_Analogo();
 		debug++;
        
 }//----------------- fin codigo de pruebas----------

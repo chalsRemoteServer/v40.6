@@ -43,7 +43,7 @@
 #include "TFTmenu.h"
 //#include "keypad.h"
 #include "frecqController.h"
-
+#include "LED_DRIVER.h"
 
 extern struct _Comando_DDS dds; //extern struct _DDS_ DDS1;
 extern struct _Detection Deteccion;
@@ -463,10 +463,10 @@ static uint8 flipflopADC;//uno si otro no, para que sea cada 1mseg
 	                   adcSample_IRQ();}//manda orden de conversion a  los ADCs y enable IRQ input BUSY
 		else{flipflopADC=1;}}
 	 TM1_IRQ1=0xFF;
-	 IRQ_Monitor_System_status_LEDs_v3();
-	 IRQ_Monitor_System_Driver_LEDs_v1();//IRQ cada 500useg
-	 if(delay_RelojAnalogo_IRQ<RELOJ_ANALOGO_MAX){
-		  delay_RelojAnalogo_IRQ++;}
+	 //IRQ_Monitor_System_status_LEDs_v3();
+	 //IRQ_Monitor_System_Driver_LEDs_v1();//IRQ cada 500useg
+	// if(delay_RelojAnalogo_IRQ<RELOJ_ANALOGO_MAX){
+	//	  delay_RelojAnalogo_IRQ++;}
 	 
 	 //version 39.13.21.xx ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 

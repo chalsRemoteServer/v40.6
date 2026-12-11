@@ -110,7 +110,7 @@ clean:
 	-@echo ' '
 
 post-build:
-	-"E:/00_MIS_DOCUMENTOS/02_DEV/04_FW/03_ASD+/03_uP_f/v40.5_gitHub/v40.7.5/memory_usage.bat" "37_8_IN1UP.elf.xMAP" "v40.7.5"
+	-"E:/00_MIS_DOCUMENTOS/02_DEV/04_FW/03_ASD+/03_uP_f/v40.5_gitHub/v40.8.1/memory_usage.bat" "37_8_IN1UP.elf.xMAP" "v40.8.1"
 	-@echo ' '
 
 .PHONY: all clean dependents explicit-dependencies warning-messages
