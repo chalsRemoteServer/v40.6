@@ -317,7 +317,7 @@ struct  _IIC_{
 struct _COMMs_{ //comunicaciones
    struct _FIFO_1byte_v2 TxDisp; //FIFO serial a display-IO
    struct _FIFO_1byte_v2 RxDisp; //FIFO serial a display-IO
-      
+  
 };//fin de estructura de control de comunicaciones
 
 

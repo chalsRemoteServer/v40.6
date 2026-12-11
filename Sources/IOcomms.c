@@ -36,6 +36,7 @@
 #include "VFDserial.h"
 #include "delay.h"
 #include "DSP.h"
+#include "LED_DRIVER.h"
 
 //#include "millis.h"
 
@@ -140,7 +141,7 @@ unsigned char *x;
 //STX,CMD,LEN,ETX Manda comando, que dice que estamos conectados
 static void vTask3_ImAlive_Transm_al_CPU_TFT(void){
 static unsigned char estado72;
-const unsigned char cmd=CMD_IM_ALIVE;
+//const unsigned char cmd=CMD_IM_ALIVE;
 const unsigned char len=0xFF,SIZE_TRAMA=4;
 //const unsigned long int TIME_MONITOR=160000;
 static unsigned char  datos[SIZE_TRAMA],i;
@@ -150,21 +151,24 @@ dlong ahora;
 const word TIME_SEND=2500;//miliseconds, tiempo, lapso para transmitir comando ImAlive
 		
     switch(estado72){
-    		case 1:delay=0;estado72++;break;
-	    	case 2:ahora=millis();
-	    		   delay+=ahora-pasado;
-	    	       if(delay>TIME_SEND){pasado=0;
-	    	    	         estado72++;}
-	    	       pasado=ahora;break;
-	    	case 3:if(solicitarRecurso(ID_vTask_3))estado72++;break;
-	    	case 4:datos[0]=STX;datos[1]=cmd;datos[2]=len;estado72++;break;
-	    	case 5:datos[3]=ETX;i=0;estado72++;break;
-	    	case 6:if(com.TxDisp.append(datos[i],&com.TxDisp))estado72++;break;
-	    	case 7:if(++i<SIZE_TRAMA)estado72--;
-	    	       else{estado72++;}break;
-			case 8:Monitor_System_Diagnostico_LEDs(CMD_IM_ALIVE);estado72++;break;
-			case 9:if(liberarRecurso(ID_vTask_3))estado72++;break;
-			default:estado72=1;break;}//fin switch------------
+		case 1:delay=0;estado72++;break;
+    	case 2:ahora=millis();
+    		   delay+=ahora-pasado;
+    	       if(delay>TIME_SEND){pasado=0;
+    	    	         estado72++;}
+    	       pasado=ahora;break;
+    	case 4:datos[0]=STX;datos[1]=cmd;datos[2]=len;estado72++;break;
+    	case 5:datos[3]=ETX;i=0;estado72++;
+			   LED_DRIVER_NegVal(); 	
+		       break;
+    	case 3:if(solicitarRecurso(ID_vTask_3))estado72++;break;
+    	case 6:if(com.TxDisp.append(datos[i],&com.TxDisp))estado72++;break;
+    	case 7:if(++i<SIZE_TRAMA)estado72--;
+    	       else{estado72++;}break;
+		case 8://Monitor_System_Diagnostico_LEDs(CMD_IM_ALIVE);
+		       estado72++;break;
+		case 9:if(liberarRecurso(ID_vTask_3))estado72++;break;
+		default:estado72=1;break;}//fin switch------------
 }//fin de transmision del display tft------------------------------------
 
 
@@ -284,12 +288,13 @@ return crc;                                                     // devolver CRC 
  * ya con el protocolo 
  * STX,CMD,LEN,dato1H,dato1L,dato2H,datos2L,CRC,ETX * */
 static void vTask2_ADC_to_FIFO_tx_CPU_TFT(void){
-static unsigned char estado;
-static unsigned long tPrev;
+static unsigned char estado,tramas;
+//static unsigned long tPrev;
 static signed short int x,y;
 static signed short j;
-static unsigned char i,k,n;
-const unsigned char cmd=CMD_DDS;
+static unsigned char i,k,n;   //LEN=Bytes de datos
+const unsigned char cmd=CMD_DDS,len=4;
+static dlong tPrev  = 0,now;
 
 enum{ N_PUNTOS  = 4,
 	  LEN_DATOS = N_PUNTOS*4,        // 4 puntos * (XH,XL,YH,YL) = 16 bytes
@@ -635,34 +640,37 @@ static const signed short int dataY[SIZE_DATA]={77,38,22,39,96,55,36,54,55,71,55
                                          58,47,57,39,64,68,61,69};
 
   switch(estado){
-	 case 1:datos[0]=STX; datos[1]=cmd; datos[2]=LEN;
-	        n=3; k=0;
-	        estado++;break;
-	 case 2:  /* un punto por llamada, hasta completar N_PUNTOS */
-	        x=2*dataX[j]-100;                 // 0..100 -> -100..+100
-	        y=2*dataY[j]-100;
+	 case 1:now=millis();estado++;
+	        break; 
+	 case 2:if((now-tPrev)> 50){	 
+                      tPrev = millis();tramas=0;estado++;}
+            estado--;
+            break;
+	 case 3:if(tramas++>4)estado++;else{estado=1;}break;
+	 case 4:x=2*dataX[j]-100;                 // 0..100 -> -100..+100
+	        y=2*dataY[j]-100;//case 4:150cycles.,optimized:2.5useg debug:4useg
 	        Signal.RawX=x;
-	        Signal.RawY=y;
+	        Signal.RawY=y;n=0;
+	        datos[n++]=STX,datos[n++]=cmd;datos[n++]=len;
 	        datos[n++]=(unsigned char)(((unsigned short int)x) >> 8);   // XH
 	        datos[n++]=(unsigned char)(x & 0xFF);                       // XL
 	        datos[n++]=(unsigned char)(((unsigned short int)y) >> 8);   // YH
 	        datos[n++]=(unsigned char)(y & 0xFF);                       // YL
 	        if(++j>=SIZE_DATA) j=0;
-	        if(++k>=N_PUNTOS) estado++;
+	        estado++;
 	        break;
-	 case 3:  /* CRC sobre CMD,LEN y datos; luego ETX */
-	        datos[n]  =calculaCRC(&datos[1],2+LEN_DATOS);
+	 case 5:  /* CRC sobre CMD,LEN y datos; luego ETX */
+	        datos[n]  =calculaCRC(&datos[1],2+LEN_DATOS);//opt/debug:10/25useg
 	        datos[n+1]=ETX;
 	        estado++;break;
-	 case 4:if(solicitarRecurso(ID_vTask_2)){ i=0; estado++; }
-	        break;
-	 case 5:  /* mete la trama byte a byte en la FIFO TX */
+	 case 6:if(solicitarRecurso(ID_vTask_2)){ i=0; estado++; }break;
+	 case 7:  /* mete la trama byte a byte en la FIFO TX */
 	        if(com.TxDisp.append(datos[i],&com.TxDisp)){
 	            if(++i>=SIZE_TRAMA) estado++;}
 	        break;
-	 case 6:liberarRecurso(ID_vTask_2);
-	        estado=0;break;
-	 default:estado=0;tPrev=Tick1ms;break;
+	 case 8:liberarRecurso(ID_vTask_2);
+	        estado=3;break;
+	 default:estado=1;break;
     }//fin switch-----------------------------------------------
 }//fin prueba---------------------------------------------------
 

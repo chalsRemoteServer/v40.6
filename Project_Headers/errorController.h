@@ -75,7 +75,7 @@
 // ver que esta lista no se mayor a SIZE_LIST_ERRORS
 #define VEL_LED_NORMAL            120 //VELOCIDAD DEL LED NORMAL
 #define VEL_LED_ERR_IO            60  //velocidad de error comm con la IO
-#define SIZE_ERROR_HW             20//TAMAÑO DE LA lista que guarda los errores de hardware
+#define SIZE_ERROR_HW             20//TAMAï¿½O DE LA lista que guarda los errores de hardware
 
 /* DEFINICIONES COMUNES DE IO Y PROCESADORA
  * 
@@ -103,7 +103,7 @@
 
 #define LED_SYSTEM_METAL_ON_TIME         50      // 50ms ON
 #define LED_SYSTEM_METAL_OFF_TIME        50      // 50ms OFF
-#define LED_SYSTEM_METAL_DURATION        300     // 300ms de duración total del patrón
+#define LED_SYSTEM_METAL_DURATION        300     // 300ms de duraciï¿½n total del patrï¿½n
 
 #define LED_SYSTEM_ERROR_ON_TIME         1600//300  // ms ON (aproximado)
 #define LED_SYSTEM_ERROR_OFF_TIME        1600//300  // ms OFF (aproximado)
@@ -119,11 +119,11 @@
 #define LED_WARNING_COMM_OFF_TIME      1800     // 500ms OFF
 
 // ============================================
- // CONFIGURACIÓN DE TIEMPOS (fáciles de ajustar) de los LEDs de Diagnostico
+ // CONFIGURACIï¿½N DE TIEMPOS (fï¿½ciles de ajustar) de los LEDs de Diagnostico
  // ============================================
  #define VEL_FLOP_NORMAL        223     // ms para flip-flop normal
- #define VEL_FLOP_RAPIDO        4980     // ms para flop rápido
- #define VEL_FLOP_MAS_RAPIDO    3755      // ms para flop rapidísimo
+ #define VEL_FLOP_RAPIDO        4980     // ms para flop rï¿½pido
+ #define VEL_FLOP_MAS_RAPIDO    3755      // ms para flop rapidï¿½simo
  #define VEL_ERROR4           551510     // ms para error4 (ambos blink iguales)
  #define VEL_ERROR5           551510     // ms para error5 (ambos blink iguales)
  #define VEL_FLOP_ERROR1        3843
@@ -133,6 +133,7 @@
 
 typedef enum{
 	APAGADO=1,ENCENDIDO=0}estadoLed;
+      
 typedef struct{
   union {
 	 uint8 monADCbyte;
@@ -152,7 +153,7 @@ extern Led_ADC ledADC;
 
 
 
-// Definición de parámetros para LED System
+// Definiciï¿½n de parï¿½metros para LED System
 typedef enum {
     LED_SYSTEM_NORMAL = 0,      // Parpadeo normal: 50ms ON / 800ms OFF
     LED_SYSTEM_METAL,           // Parpadeo metal: 50ms ON/50ms OFF por 300ms, luego vuelve a Normal
@@ -160,21 +161,21 @@ typedef enum {
     LED_SYSTEM_SERIOUS_ERROR    // Error grave: ON permanente
 } LedSystemParam_t;
 
-// Definición de parámetros para LED Warning
+// Definiciï¿½n de parï¿½metros para LED Warning
 typedef enum {
     LED_WARNING_NORMAL = 0,     // Parpadeo normal: 50ms ON / 700ms OFF
     LED_WARNING_SYSMON_WARNING, // Advertencia monitoreo: 500ms ON / 500ms OFF
-    LED_WARNING_ERROR_COMM      // Error comunicación: ON permanente
+    LED_WARNING_ERROR_COMM      // Error comunicaciï¿½n: ON permanente
 } LedWarningParam_t;
 
 // Estructura para control de LED System
 typedef struct {
     LedSystemParam_t currentMode;   // Modo actual
-    LedSystemParam_t nextMode;      // Modo al que cambiar después de Metal
+    LedSystemParam_t nextMode;      // Modo al que cambiar despuï¿½s de Metal
     unsigned short int timer;       // Timer en milisegundos
     bool state;                     // Estado actual del LED (ON/OFF)
     bool metalActive;               // Indicador de modo metal activo
-    unsigned short int metalCounter;// Contador para duración del modo metal
+    unsigned short int metalCounter;// Contador para duraciï¿½n del modo metal
 } LedSystemControl_t;
 
 // Estructura para control de LED Warning
@@ -189,10 +190,10 @@ typedef struct {
 typedef enum {
     ERROR_NONE = 0,
     ERROR1 = 1,   // Un LED Encendido, el otro blink normal, ERROR COM
-    ERROR2 = 2,   // Un LED apagado, el otro blink rapidísimo,-ERROR ADC
+    ERROR2 = 2,   // Un LED apagado, el otro blink rapidï¿½simo,-ERROR ADC
     ERROR3 = 3,   // Ambos LEDs encendidos,ERROR DRIVER
-    ERROR4 = 4,   // Ambos blink iguales (no flip-flop), un poco más rápido
-    ERROR5 = 5    // Ambos blink iguales, un poco más rápido (variante)
+    ERROR4 = 4,   // Ambos blink iguales (no flip-flop), un poco mï¿½s rï¿½pido
+    ERROR5 = 5    // Ambos blink iguales, un poco mï¿½s rï¿½pido (variante)
 } ErrorState_t;
 
 // Estados de error
@@ -235,10 +236,7 @@ extern LedWarningControl_t ledWarning;
 
 /*version 070422-1210  add union bit bytes error leds*/
 struct _Error323_{
-//	unsigned char status;
-//	void (*debug1)(signed short int*,unsigned char);
-//	signed short int *head[100];
-//	unsigned char position[100];
+
 	union _LEDS{
 	    unsigned char LEDS;
 		struct {
@@ -255,7 +253,6 @@ struct _Error323_{
 };
 
 struct ErrorList_nodo{
-	   
 	 //  unsigned short int errorNum;//numero de eror  ,, ver arriba
 	   unsigned char status;// status salvado, borrado, listo o que
 	 //  struct ErrorList_nodo *next;
@@ -273,7 +270,7 @@ struct ErrorHardware{//guarda los errores de hardware en una lista
 void init_ErrorController(void); // controlador maestro de errores
 void init_Leds(void);
 void LedController_IRQ(void);
-struct ErrorHardware *ErrorController(unsigned char e);
+struct ErrorHardware *Task11_ErrorController(unsigned char e);
 void LedLoop(void);
 void LedErrorCommunicaciones(unsigned char status);
 void eLog(unsigned short int error);
@@ -292,8 +289,8 @@ void Monitor_System_Diagnostico_LEDs(unsigned char status);
 void LedControl_Init(void);                         // Inicializar control de LEDs
 void LedControl_System(LedSystemParam_t param);     // Controlar LED System
 void LedControl_Warning(LedWarningParam_t param);   // Controlar LED Warning
-void LedSystem_Timer(void);                         // Función llamada desde Timer1 (cada 1ms)
-void LedWarning_Timer(void);                        // Función llamada desde Timer1 (cada 1ms)
+void LedSystem_Timer(void);                         // Funciï¿½n llamada desde Timer1 (cada 1ms)
+void LedWarning_Timer(void);                        // Funciï¿½n llamada desde Timer1 (cada 1ms)
 void LED_Hardware_Init(void);
 void Monitor_System_Diagnostico_LEDs(unsigned char status);
 void vTask9_LEDs_Monitor(void);

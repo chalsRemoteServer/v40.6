@@ -240,13 +240,18 @@
 #define  IIC_NO_ACK 0x26//I2C error no comm error de no responder ACK 
 
 
-#define CMD_DDS            0xF1 //comando de transmision datos de deteccion raw X&Y
-#define CMD_IM_ALIVE       0xF2 //comando de transmision datos de 
-#define CMD_IM_ALIVE_ANS   0x2F//CONTESTACION
-#define CMD_DET_PROD       0xF5//deteccion de producto
-#define CMD_ERR_BAL        0xFA //error de balance
-#define CMD_ERR_OFFS_UNSET 0xFB //no se pudo calcular el offset
-#define CMD_ERR_DRIVER_OFF 0xFC //no se detecta signal driver
+#define CMD_DDS             0xF1 //comando de transmision datos de deteccion raw X&Y
+#define CMD_STATUS_DET_NRM  0xF2 //comando de Tx deteccion Normal 
+#define CMD_IM_ALIVE_ANS    0x2F//CONTESTACION
+#define CMD_DET_PROD        0xF5//deteccion de producto
+#define CMD_ERR_BAL         0xFA //error de balance
+#define CMD_ERR_OFFS_UNSET  0xFB //no se pudo calcular el offset
+#define CMD_ERR_DRIVER_OFF  0xFC //no se detecta signal driver
+
+#define CMD_STATUS_ERROR_DRIVER     0x22 //NO SE DEtecta driver
+#define CMD_STATUS_WARNNING_RECV_HI 0x23    
+#define CMD_STATUS_WARNNING_TEMP_HI 0x47 //error de status Temperatura Alta
+
 
 #define ID_vTask_isREC   0x07 //LEER EL recurso actual quien lo tiene
 #define ID_vTask_OCUPADO 0x08
